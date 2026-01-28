@@ -3,6 +3,7 @@ import type {
   IngestResultItem,
   ErrorResponse,
 } from '../types/feedback';
+import type { EnrichmentQueueMessage } from '../types/queue';
 import { parseAndValidateBody } from '../utils/validation';
 import { normalizeFeedbackBatch } from '../utils/normalization';
 import { computeDedupeKeys } from '../utils/hash';
@@ -13,6 +14,7 @@ import { insertFeedbackBatch } from '../db/feedback';
  */
 export interface IngestEnv {
   DB: D1Database;
+  ENRICHMENT_QUEUE?: Queue<EnrichmentQueueMessage>;
   WEBHOOK_SECRET?: string;
 }
 
@@ -186,11 +188,32 @@ export async function handleIngest(
   const createdCount = items.filter((item) => item.created).length;
   const duplicateCount = items.length - createdCount;
 
+  // Queue newly created items for enrichment (only if queue is available)
+  let queued = 0;
+  if (env.ENRICHMENT_QUEUE) {
+    const newItems = items.filter((item) => item.created);
+    if (newItems.length > 0) {
+      const messages: MessageSendRequest<EnrichmentQueueMessage>[] = newItems.map(
+        (item) => ({
+          body: {
+            id: item.id,
+            queued_at: new Date().toISOString(),
+          },
+        })
+      );
+      
+      // Send messages in batch
+      await env.ENRICHMENT_QUEUE.sendBatch(messages);
+      queued = newItems.length;
+    }
+  }
+
   const response: IngestResponse = {
     accepted: items.length,
     created: createdCount,
     duplicates: duplicateCount,
     items,
+    queued,
   };
 
   // Add warning if batch is large

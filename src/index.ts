@@ -2,15 +2,28 @@
  * Feedback Aggregation & Analysis Worker
  *
  * Routes:
- * - GET  /api/health    - Health check
- * - POST /api/ingest    - Webhook endpoint for feedback ingestion
- * - GET  /api/feedback  - List feedback items (paginated)
- * - /admin/*            - Admin routes (placeholder)
- * - /*                  - Angular SPA served via ASSETS binding
+ * - GET  /api/health              - Health check
+ * - POST /api/ingest              - Webhook endpoint for feedback ingestion
+ * - GET  /api/feedback            - List feedback items (paginated, filterable)
+ * - GET  /api/feedback/:id        - Get single feedback item
+ * - GET  /api/stats/themes        - Themes grouped by count
+ * - GET  /api/stats/product-areas - Product areas grouped by count
+ * - POST /admin/enrich/:id        - Enrich single item (manual, uses AI)
+ * - POST /admin/enrich-pending    - Enrich oldest pending items (manual, uses AI)
+ * - POST /admin/reprocess/:id     - Reset to pending and re-queue for enrichment
+ * - /*                            - Angular SPA served via ASSETS binding
+ *
+ * Queue Consumer:
+ * - Processes enrichment messages from ENRICHMENT_QUEUE using Workers AI
  */
 
 import { handleIngest } from './handlers/ingest';
-import { handleFeedbackList } from './handlers/feedback';
+import { handleFeedbackList, handleFeedbackById } from './handlers/feedback';
+import { handleThemeStats, handleProductAreaStats } from './handlers/stats';
+import { handleEnrichSingle, handleEnrichPending, handleReprocess } from './handlers/admin';
+import { handleQueueBatch } from './handlers/queue';
+import type { EnrichmentQueueMessage } from './types/queue';
+import type { AIBinding } from './enrichment/ai';
 
 /**
  * Environment bindings
@@ -18,6 +31,8 @@ import { handleFeedbackList } from './handlers/feedback';
 interface Env {
   ASSETS: Fetcher;
   DB: D1Database;
+  AI?: AIBinding;
+  ENRICHMENT_QUEUE?: Queue<EnrichmentQueueMessage>;
   WEBHOOK_SECRET?: string;
 }
 
@@ -68,21 +83,40 @@ function jsonResponse(data: unknown, status: number = 200): Response {
   });
 }
 
+/**
+ * Extract ID from path pattern like /api/feedback/:id or /admin/enrich/:id
+ */
+function extractPathId(pathname: string, prefix: string): string | null {
+  if (!pathname.startsWith(prefix)) {
+    return null;
+  }
+  const rest = pathname.slice(prefix.length);
+  // Ensure it's just an ID (no further slashes)
+  if (rest.includes('/')) {
+    return null;
+  }
+  return rest || null;
+}
+
 export default {
+  /**
+   * HTTP fetch handler
+   */
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    const { pathname } = url;
 
-    // Handle CORS preflight for all /api/* routes
-    if (request.method === 'OPTIONS' && url.pathname.startsWith('/api/')) {
+    // Handle CORS preflight for /api/* and /admin/* routes
+    if (request.method === 'OPTIONS' && (pathname.startsWith('/api/') || pathname.startsWith('/admin/'))) {
       return handleOptions();
     }
 
     // API routes
-    if (url.pathname.startsWith('/api/')) {
+    if (pathname.startsWith('/api/')) {
       let response: Response;
 
       // Health check endpoint
-      if (url.pathname === '/api/health') {
+      if (pathname === '/api/health') {
         if (request.method !== 'GET') {
           response = jsonResponse({ error: 'Method Not Allowed' }, 405);
         } else {
@@ -96,14 +130,32 @@ export default {
       }
 
       // Ingest endpoint
-      if (url.pathname === '/api/ingest') {
+      if (pathname === '/api/ingest') {
         response = await handleIngest(request, env);
         return withCors(response);
       }
 
-      // Feedback list endpoint
-      if (url.pathname === '/api/feedback') {
+      // Feedback list endpoint (exact match)
+      if (pathname === '/api/feedback') {
         response = await handleFeedbackList(request, env);
+        return withCors(response);
+      }
+
+      // Feedback by ID endpoint
+      const feedbackId = extractPathId(pathname, '/api/feedback/');
+      if (feedbackId) {
+        response = await handleFeedbackById(request, env, feedbackId);
+        return withCors(response);
+      }
+
+      // Stats endpoints
+      if (pathname === '/api/stats/themes') {
+        response = await handleThemeStats(request, env);
+        return withCors(response);
+      }
+
+      if (pathname === '/api/stats/product-areas') {
+        response = await handleProductAreaStats(request, env);
         return withCors(response);
       }
 
@@ -112,12 +164,47 @@ export default {
       return withCors(response);
     }
 
-    // Admin routes (placeholder for future)
-    if (url.pathname.startsWith('/admin/')) {
-      return new Response('Admin route placeholder', { status: 200 });
+    // Admin routes
+    if (pathname.startsWith('/admin/')) {
+      let response: Response;
+
+      // Enrich pending items
+      if (pathname === '/admin/enrich-pending') {
+        response = await handleEnrichPending(request, env);
+        return withCors(response);
+      }
+
+      // Enrich single item by ID
+      const enrichId = extractPathId(pathname, '/admin/enrich/');
+      if (enrichId) {
+        response = await handleEnrichSingle(request, env, enrichId);
+        return withCors(response);
+      }
+
+      // Reprocess single item by ID
+      const reprocessId = extractPathId(pathname, '/admin/reprocess/');
+      if (reprocessId) {
+        response = await handleReprocess(request, env, reprocessId);
+        return withCors(response);
+      }
+
+      // Unknown admin route
+      response = jsonResponse({ error: 'Not Found' }, 404);
+      return withCors(response);
     }
 
     // Everything else: serve Angular static assets (SPA)
     return env.ASSETS.fetch(request);
+  },
+
+  /**
+   * Queue consumer handler
+   * Processes enrichment messages asynchronously using Workers AI
+   */
+  async queue(
+    batch: MessageBatch<EnrichmentQueueMessage>,
+    env: Env
+  ): Promise<void> {
+    await handleQueueBatch(batch, env);
   },
 };

@@ -2,6 +2,8 @@
  * Database schema types for D1
  */
 
+import type { Sentiment, Urgency, Category } from '../enrichment/types';
+
 /**
  * Enrichment status for feedback items
  */
@@ -24,6 +26,16 @@ export interface FeedbackItemRow {
   created_at: string;
   updated_at: string;
   enrichment_status: EnrichmentStatus;
+  // Enrichment columns
+  summary: string | null;
+  sentiment: Sentiment | null;
+  urgency: Urgency | null;
+  category: Category | null;
+  product_area: string | null;
+  theme: string | null;
+  confidence: number | null;
+  enrichment_error: string | null;
+  enriched_at: string | null;
 }
 
 /**
@@ -43,6 +55,16 @@ export interface FeedbackItem {
   created_at: string;
   updated_at: string;
   enrichment_status: EnrichmentStatus;
+  // Enrichment fields
+  summary: string | null;
+  sentiment: Sentiment | null;
+  urgency: Urgency | null;
+  category: Category | null;
+  product_area: string | null;
+  theme: string | null;
+  confidence: number | null;
+  enrichment_error: string | null;
+  enriched_at: string | null;
 }
 
 /**
@@ -63,5 +85,15 @@ export function rowToFeedbackItem(row: FeedbackItemRow): FeedbackItem {
     created_at: row.created_at,
     updated_at: row.updated_at,
     enrichment_status: row.enrichment_status,
+    // Enrichment fields
+    summary: row.summary,
+    sentiment: row.sentiment,
+    urgency: row.urgency,
+    category: row.category,
+    product_area: row.product_area,
+    theme: row.theme,
+    confidence: row.confidence,
+    enrichment_error: row.enrichment_error,
+    enriched_at: row.enriched_at,
   };
 }

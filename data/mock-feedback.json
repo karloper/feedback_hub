@@ -1,0 +1,669 @@
+[
+  {
+    "source": "discord",
+    "external_id": "discord-2026-01-27-0001",
+    "timestamp": "2026-01-27T08:42:15Z",
+    "author": "edge_dev_anna",
+    "content": "Workers logs are really hard to follow when a request spans multiple async calls. Any chance we could get a built-in request/correlation ID that shows up across console logs + traces? Debugging production issues is painful.",
+    "link": "https://discord.com/channels/example/workers-feedback/0001",
+    "metadata": {
+      "channel": "#workers-feedback",
+      "workspace": "demo",
+      "region_hint": "EU"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "github",
+    "external_id": "github-issue-7421",
+    "timestamp": "2026-01-26T18:10:03Z",
+    "author": "mike-infra",
+    "content": "Since moving from Node.js compatibility mode to the newer runtime flags, we intermittently get 'Error: The script will never generate a response' on requests that call multiple fetches in parallel. Hard to repro locally. Can we get clearer diagnostics or a way to capture a minimal repro bundle from prod?",
+    "link": "https://github.com/example/cloudflare-workers/issues/7421",
+    "metadata": {
+      "repo": "example/cloudflare-workers",
+      "labels": ["bug", "runtime", "diagnostics"],
+      "environment": "production"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "x",
+    "external_id": "x-post-1893344556677",
+    "timestamp": "2026-01-27T06:55:41Z",
+    "author": "@serverless_sam",
+    "content": "Love Workers, but cold-start-ish latency spikes still happen for us (esp. after deploy). Any guidance on best practices to avoid tail latency for low-traffic endpoints? #cloudflare #workers",
+    "link": "https://x.com/serverless_sam/status/1893344556677",
+    "metadata": {
+      "tags": ["cloudflare", "workers"],
+      "mention": false
+    },
+    "synthetic": true
+  },
+  {
+    "source": "email",
+    "external_id": "email-2026-01-25-2033",
+    "timestamp": "2026-01-25T20:33:09Z",
+    "author": "nina@startup.example",
+    "content": "We onboarded two engineers this week and both got stuck on the same thing: how to securely manage secrets across dev/staging/prod for Workers without accidentally committing values. The docs feel scattered between Wrangler, dashboard settings, and examples. Could you create a single 'Secrets & Config' guide with recommended patterns?",
+    "link": null,
+    "metadata": {
+      "subject": "Workers docs suggestion: secrets/config guide",
+      "workspace": "demo"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "support_ticket",
+    "external_id": "support-INC-558201",
+    "timestamp": "2026-01-27T09:18:22Z",
+    "author": "enterprise-admin-42",
+    "content": "Urgent: A deployment to Workers failed with a vague 'upload failed' message in the dashboard. Retrying sometimes works. We need better error details (what step failed, request ID) and a way to roll back quickly from the UI. This is blocking a hotfix.",
+    "link": "https://support.example.com/tickets/INC-558201",
+    "metadata": {
+      "plan": "enterprise",
+      "severity": "high",
+      "workspace": "demo"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "discord",
+    "external_id": "discord-2026-01-02-0042",
+    "timestamp": "2026-01-02T14:22:08Z",
+    "author": "lambda_refugee",
+    "content": "Just migrated from AWS Lambda to Workers and wow, the performance is night and day. Cold starts are basically non-existent. Only thing I miss is the ability to set memory limits per function - is that on the roadmap?",
+    "link": "https://discord.com/channels/example/workers-general/0042",
+    "metadata": {
+      "channel": "#workers-general",
+      "workspace": "demo",
+      "region_hint": "US"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "github",
+    "external_id": "github-issue-7398",
+    "timestamp": "2026-01-03T09:45:12Z",
+    "author": "devops-charlie",
+    "content": "Feature request: Please add support for importing Wasm modules larger than 1MB. We're building an image processing pipeline and hit the limit constantly. Even 2-3MB would help significantly.",
+    "link": "https://github.com/cloudflare/workers-sdk/issues/7398",
+    "metadata": {
+      "repo": "cloudflare/workers-sdk",
+      "labels": ["feature-request", "wasm"],
+      "environment": "development"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "x",
+    "external_id": "x-post-1890122334455",
+    "timestamp": "2026-01-04T11:30:00Z",
+    "author": "@edge_computing_daily",
+    "content": "Tried @Cloudflare Workers for a simple API gateway today. Impressed by the DX with wrangler dev. Local development feels snappy. Would love to see better TypeScript intellisense for bindings though. #serverless #cloudflare",
+    "link": "https://x.com/edge_computing_daily/status/1890122334455",
+    "metadata": {
+      "tags": ["serverless", "cloudflare"],
+      "mention": true
+    },
+    "synthetic": true
+  },
+  {
+    "source": "support_ticket",
+    "external_id": "support-INC-557012",
+    "timestamp": "2026-01-05T16:48:33Z",
+    "author": "fintech-ops-lead",
+    "content": "We're seeing sporadic 1015 errors (Worker exceeded CPU time limit) on a worker that processes financial transactions. The same code runs fine 99% of the time. Is there a way to get more granular CPU profiling to identify what's causing the spikes?",
+    "link": "https://support.example.com/tickets/INC-557012",
+    "metadata": {
+      "plan": "enterprise",
+      "severity": "medium",
+      "workspace": "demo"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "email",
+    "external_id": "email-2026-01-06-0815",
+    "timestamp": "2026-01-06T08:15:44Z",
+    "author": "alex.chen@bigcorp.example",
+    "content": "Hi team, we're evaluating Workers for our global API. Question: can we get SLA guarantees for specific regions? We need 99.99% uptime for APAC specifically. Also, is there a way to pin traffic to certain colos for compliance reasons?",
+    "link": null,
+    "metadata": {
+      "subject": "Enterprise SLA and regional compliance questions",
+      "workspace": "demo"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "discord",
+    "external_id": "discord-2026-01-07-0088",
+    "timestamp": "2026-01-07T19:33:21Z",
+    "author": "rust_enthusiast",
+    "content": "The Rust toolchain for Workers is getting better but compilation times are brutal. Any plans to support incremental builds or a faster linker setup? Currently takes 45+ seconds for small changes.",
+    "link": "https://discord.com/channels/example/workers-rust/0088",
+    "metadata": {
+      "channel": "#workers-rust",
+      "workspace": "demo",
+      "region_hint": "EU"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "github",
+    "external_id": "github-issue-7405",
+    "timestamp": "2026-01-08T10:12:55Z",
+    "author": "sarah-fullstack",
+    "content": "Bug: wrangler dev crashes when using Durable Objects with WebSockets and the `--local` flag. Stack trace points to miniflare internals. Workaround is to use `--remote` but that's slow for iteration. v3.22.0 on macOS.",
+    "link": "https://github.com/cloudflare/workers-sdk/issues/7405",
+    "metadata": {
+      "repo": "cloudflare/workers-sdk",
+      "labels": ["bug", "durable-objects", "miniflare"],
+      "environment": "development"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "x",
+    "external_id": "x-post-1891445566778",
+    "timestamp": "2026-01-09T07:20:15Z",
+    "author": "@indie_hacker_jen",
+    "content": "Built my entire SaaS backend on @Cloudflare Workers + D1. Total monthly cost: $7. This is insane value. Only complaint: D1 dashboard could show query performance stats. #buildinpublic",
+    "link": "https://x.com/indie_hacker_jen/status/1891445566778",
+    "metadata": {
+      "tags": ["buildinpublic"],
+      "mention": true
+    },
+    "synthetic": true
+  },
+  {
+    "source": "support_ticket",
+    "external_id": "support-INC-557234",
+    "timestamp": "2026-01-10T13:05:18Z",
+    "author": "media-platform-admin",
+    "content": "Critical issue: Our Workers-based image resizing service is returning 502 errors intermittently for images > 5MB. This started after the January 8th platform update. Affecting production traffic. Need immediate assistance.",
+    "link": "https://support.example.com/tickets/INC-557234",
+    "metadata": {
+      "plan": "enterprise",
+      "severity": "critical",
+      "workspace": "demo"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "email",
+    "external_id": "email-2026-01-10-1422",
+    "timestamp": "2026-01-10T14:22:00Z",
+    "author": "procurement@agency.example",
+    "content": "We're a government contractor and need to know if Workers meets FedRAMP Moderate requirements. The compliance docs mention it but aren't clear on the boundary. Can you provide an updated SSP or attestation letter?",
+    "link": null,
+    "metadata": {
+      "subject": "FedRAMP compliance documentation request",
+      "workspace": "demo"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "discord",
+    "external_id": "discord-2026-01-11-0112",
+    "timestamp": "2026-01-11T22:45:33Z",
+    "author": "midnight_coder",
+    "content": "Is there any way to share code between multiple Workers without publishing to npm? We have internal utilities we want to reuse. Service bindings are great for runtime but I mean build-time code sharing.",
+    "link": "https://discord.com/channels/example/workers-help/0112",
+    "metadata": {
+      "channel": "#workers-help",
+      "workspace": "demo",
+      "region_hint": "US"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "github",
+    "external_id": "github-issue-7412",
+    "timestamp": "2026-01-12T15:30:42Z",
+    "author": "observability-team",
+    "content": "Feature request: Native OpenTelemetry export support. Currently we're manually instrumenting and shipping traces via fetch to our collector. Built-in OTLP export (like Vercel has) would be amazing for enterprise observability stacks.",
+    "link": "https://github.com/cloudflare/workers-sdk/issues/7412",
+    "metadata": {
+      "repo": "cloudflare/workers-sdk",
+      "labels": ["feature-request", "observability"],
+      "environment": "production"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "x",
+    "external_id": "x-post-1892112233445",
+    "timestamp": "2026-01-13T09:10:05Z",
+    "author": "@startup_cto_mike",
+    "content": "Cloudflare Workers pricing is confusing. Unbound vs Standard vs Free tier... then there's CPU time vs wall time vs request count. @Cloudflare please simplify! I just want to know what I'll pay.",
+    "link": "https://x.com/startup_cto_mike/status/1892112233445",
+    "metadata": {
+      "tags": [],
+      "mention": true
+    },
+    "synthetic": true
+  },
+  {
+    "source": "support_ticket",
+    "external_id": "support-INC-557456",
+    "timestamp": "2026-01-14T11:18:29Z",
+    "author": "ecommerce-dev-team",
+    "content": "We need to run a Worker that makes 50+ subrequests per invocation (aggregating inventory from multiple warehouses). Currently hitting the 50 subrequest limit. Is there a way to increase this for enterprise accounts?",
+    "link": "https://support.example.com/tickets/INC-557456",
+    "metadata": {
+      "plan": "business",
+      "severity": "medium",
+      "workspace": "demo"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "email",
+    "external_id": "email-2026-01-14-1630",
+    "timestamp": "2026-01-14T16:30:55Z",
+    "author": "devrel@techconf.example",
+    "content": "Hey Cloudflare team! We're organizing ServerlessConf 2026 and would love to have someone demo Workers + AI. Also, any chance you could sponsor a hackathon track? Let me know who to talk to.",
+    "link": null,
+    "metadata": {
+      "subject": "ServerlessConf 2026 - Speaker & Sponsorship Inquiry",
+      "workspace": "demo"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "discord",
+    "external_id": "discord-2026-01-15-0156",
+    "timestamp": "2026-01-15T12:08:44Z",
+    "author": "api_gateway_guru",
+    "content": "Anyone else having issues with cache.put() not working as expected? I'm storing responses but cache.match() returns undefined even with the same cache key. Works fine in wrangler dev but not in production.",
+    "link": "https://discord.com/channels/example/workers-help/0156",
+    "metadata": {
+      "channel": "#workers-help",
+      "workspace": "demo",
+      "region_hint": "APAC"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "github",
+    "external_id": "github-issue-7418",
+    "timestamp": "2026-01-16T08:55:11Z",
+    "author": "typescript-purist",
+    "content": "The generated types for env bindings are often wrong or outdated. When I add a new KV namespace in wrangler.toml, the types don't auto-update. `wrangler types` helps but it should be automatic in dev mode.",
+    "link": "https://github.com/cloudflare/workers-sdk/issues/7418",
+    "metadata": {
+      "repo": "cloudflare/workers-sdk",
+      "labels": ["dx", "typescript"],
+      "environment": "development"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "x",
+    "external_id": "x-post-1892556677889",
+    "timestamp": "2026-01-16T17:42:30Z",
+    "author": "@cloudnative_sarah",
+    "content": "Hot take: Cloudflare Workers has the best serverless DX in 2026. Wrangler is miles ahead of SAM/Serverless Framework. Only wish: better monorepo support for nx/turborepo setups. #devex",
+    "link": "https://x.com/cloudnative_sarah/status/1892556677889",
+    "metadata": {
+      "tags": ["devex"],
+      "mention": false
+    },
+    "synthetic": true
+  },
+  {
+    "source": "support_ticket",
+    "external_id": "support-INC-557601",
+    "timestamp": "2026-01-17T10:22:08Z",
+    "author": "healthcare-it-admin",
+    "content": "We need to ensure our Workers handling PHI are only deployed to US colos for HIPAA compliance. The jurisdiction restrictions feature is unclear - does it guarantee data never leaves the US, including during failover?",
+    "link": "https://support.example.com/tickets/INC-557601",
+    "metadata": {
+      "plan": "enterprise",
+      "severity": "high",
+      "workspace": "demo"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "email",
+    "external_id": "email-2026-01-17-2105",
+    "timestamp": "2026-01-17T21:05:33Z",
+    "author": "jordan@freelance.example",
+    "content": "Quick question: I'm building a webhook processor for a client using Workers. Is there a recommended pattern for exactly-once processing? I'm worried about duplicate deliveries from upstream services and want to make sure I handle idempotency correctly.",
+    "link": null,
+    "metadata": {
+      "subject": "Idempotency patterns for webhook processing",
+      "workspace": "demo"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "discord",
+    "external_id": "discord-2026-01-18-0189",
+    "timestamp": "2026-01-18T15:33:22Z",
+    "author": "graphql_lover",
+    "content": "Trying to run Apollo Server on Workers and hitting weird issues with the global `fetch` not being compatible. Had to add a bunch of polyfills. Would be great if popular frameworks just worked out of the box.",
+    "link": "https://discord.com/channels/example/workers-frameworks/0189",
+    "metadata": {
+      "channel": "#workers-frameworks",
+      "workspace": "demo",
+      "region_hint": "EU"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "github",
+    "external_id": "github-issue-7423",
+    "timestamp": "2026-01-19T11:40:18Z",
+    "author": "cicd-automation",
+    "content": "Bug: `wrangler deploy --dry-run` doesn't catch binding mismatches. Deployed to production and got runtime errors because a KV namespace was missing. Dry run should validate all bindings exist.",
+    "link": "https://github.com/cloudflare/workers-sdk/issues/7423",
+    "metadata": {
+      "repo": "cloudflare/workers-sdk",
+      "labels": ["bug", "cli", "deployment"],
+      "environment": "ci"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "x",
+    "external_id": "x-post-1893001122334",
+    "timestamp": "2026-01-19T20:15:45Z",
+    "author": "@devops_diana",
+    "content": "Finally got Workers + Queues + D1 working together for our event-driven architecture. The documentation for this combo is sparse though. @Cloudflare an end-to-end tutorial would help a lot of people.",
+    "link": "https://x.com/devops_diana/status/1893001122334",
+    "metadata": {
+      "tags": [],
+      "mention": true
+    },
+    "synthetic": true
+  },
+  {
+    "source": "support_ticket",
+    "external_id": "support-INC-557789",
+    "timestamp": "2026-01-20T09:12:55Z",
+    "author": "gaming-backend-lead",
+    "content": "Our Durable Objects are hitting the 128MB memory limit during peak hours (game state for multiplayer sessions). Is there a way to get higher limits? We're on enterprise. Also, DO hibernation docs are confusing.",
+    "link": "https://support.example.com/tickets/INC-557789",
+    "metadata": {
+      "plan": "enterprise",
+      "severity": "high",
+      "workspace": "demo"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "email",
+    "external_id": "email-2026-01-20-1445",
+    "timestamp": "2026-01-20T14:45:22Z",
+    "author": "security@bank.example",
+    "content": "For our annual security review: Can you confirm that Workers runtime isolates are truly separate per request? We need documentation on the isolation guarantees, especially regarding Spectre mitigations and memory safety between concurrent requests.",
+    "link": null,
+    "metadata": {
+      "subject": "Security review - Worker isolation documentation",
+      "workspace": "demo"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "discord",
+    "external_id": "discord-2026-01-21-0201",
+    "timestamp": "2026-01-21T18:22:10Z",
+    "author": "newbie_dev_2026",
+    "content": "Super confused about when to use Workers vs Pages Functions. The docs say Pages Functions ARE Workers but then there are different limits? And different ways to configure? Please make this clearer for beginners.",
+    "link": "https://discord.com/channels/example/workers-help/0201",
+    "metadata": {
+      "channel": "#workers-help",
+      "workspace": "demo",
+      "region_hint": "US"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "github",
+    "external_id": "github-issue-7428",
+    "timestamp": "2026-01-22T07:30:44Z",
+    "author": "perf-engineer-tom",
+    "content": "Feature request: Add `performance.now()` or high-resolution timing API. Currently using Date.now() for measuring execution time but it's only millisecond precision. Need microsecond precision for detailed performance analysis.",
+    "link": "https://github.com/cloudflare/workers-sdk/issues/7428",
+    "metadata": {
+      "repo": "cloudflare/workers-sdk",
+      "labels": ["feature-request", "runtime"],
+      "environment": "production"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "x",
+    "external_id": "x-post-1893223344556",
+    "timestamp": "2026-01-22T13:55:18Z",
+    "author": "@fullstack_fred",
+    "content": "Workers AI is surprisingly good for simple classification tasks. Running sentiment analysis on user reviews at the edge with sub-50ms latency. The model selection is limited though - any plans to add more models? @Cloudflare",
+    "link": "https://x.com/fullstack_fred/status/1893223344556",
+    "metadata": {
+      "tags": [],
+      "mention": true
+    },
+    "synthetic": true
+  },
+  {
+    "source": "support_ticket",
+    "external_id": "support-INC-557890",
+    "timestamp": "2026-01-23T11:08:33Z",
+    "author": "retail-platform-eng",
+    "content": "Our cron-triggered Worker sometimes doesn't fire. We have a critical job at 00:00 UTC that processes daily reports. It missed 3 times this month. Logs show nothing. Is there an SLA for cron triggers? How can we add alerting?",
+    "link": "https://support.example.com/tickets/INC-557890",
+    "metadata": {
+      "plan": "business",
+      "severity": "high",
+      "workspace": "demo"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "email",
+    "external_id": "email-2026-01-23-1620",
+    "timestamp": "2026-01-23T16:20:45Z",
+    "author": "maria@saas-startup.example",
+    "content": "We're hitting the 1000 KV keys per list() call limit and pagination is slow for our use case (listing all user sessions). Is there a better pattern? Should we switch to D1 for this? Our read pattern is mostly list-all-by-prefix.",
+    "link": null,
+    "metadata": {
+      "subject": "KV list performance for large datasets",
+      "workspace": "demo"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "discord",
+    "external_id": "discord-2026-01-24-0234",
+    "timestamp": "2026-01-24T10:45:55Z",
+    "author": "streaming_steve",
+    "content": "WebSocket support in Workers is great but debugging is hard. Any way to see WebSocket frames in the dashboard logs? Currently flying blind when connections drop unexpectedly.",
+    "link": "https://discord.com/channels/example/workers-websockets/0234",
+    "metadata": {
+      "channel": "#workers-websockets",
+      "workspace": "demo",
+      "region_hint": "US"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "github",
+    "external_id": "github-issue-7431",
+    "timestamp": "2026-01-24T14:18:22Z",
+    "author": "monorepo-maintainer",
+    "content": "Bug: wrangler doesn't respect pnpm workspace protocols. When I have `\"my-shared-lib\": \"workspace:*\"` in package.json, the deploy fails. Have to manually build and copy. This breaks our CI pipeline.",
+    "link": "https://github.com/cloudflare/workers-sdk/issues/7431",
+    "metadata": {
+      "repo": "cloudflare/workers-sdk",
+      "labels": ["bug", "cli", "pnpm"],
+      "environment": "ci"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "x",
+    "external_id": "x-post-1893445566778",
+    "timestamp": "2026-01-24T19:30:00Z",
+    "author": "@backend_beth",
+    "content": "Unpopular opinion: Cloudflare should just buy Supabase and make the ultimate edge platform. Workers + D1 is good but missing real-time subscriptions and auth. The ecosystem is too fragmented. #cloudflare #supabase",
+    "link": "https://x.com/backend_beth/status/1893445566778",
+    "metadata": {
+      "tags": ["cloudflare", "supabase"],
+      "mention": false
+    },
+    "synthetic": true
+  },
+  {
+    "source": "support_ticket",
+    "external_id": "support-INC-558010",
+    "timestamp": "2026-01-25T08:42:11Z",
+    "author": "iot-platform-lead",
+    "content": "We're processing 10M+ IoT events/day through Workers. Performance is great but our bill jumped 3x last month unexpectedly. The billing dashboard doesn't break down costs by Worker or route. How can we identify which Worker is expensive?",
+    "link": "https://support.example.com/tickets/INC-558010",
+    "metadata": {
+      "plan": "enterprise",
+      "severity": "medium",
+      "workspace": "demo"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "email",
+    "external_id": "email-2026-01-25-1130",
+    "timestamp": "2026-01-25T11:30:18Z",
+    "author": "teaching-assistant@university.example",
+    "content": "Hi, I'm creating course materials for a cloud computing class. Is there an educational program or free tier extension for students? We'd love to have them deploy real Workers but the free tier limits are tight for 30+ students experimenting.",
+    "link": null,
+    "metadata": {
+      "subject": "Educational program inquiry for university course",
+      "workspace": "demo"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "discord",
+    "external_id": "discord-2026-01-26-0267",
+    "timestamp": "2026-01-26T09:15:33Z",
+    "author": "regex_master",
+    "content": "The RE2 regex engine in Workers is missing some features I need (lookbehinds). I know it's for safety but could there be an opt-in flag for full PCRE when you accept the CPU risk? My text parsing Worker is way more complex than needed.",
+    "link": "https://discord.com/channels/example/workers-feedback/0267",
+    "metadata": {
+      "channel": "#workers-feedback",
+      "workspace": "demo",
+      "region_hint": "EU"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "github",
+    "external_id": "github-issue-7435",
+    "timestamp": "2026-01-26T12:50:08Z",
+    "author": "a11y-advocate",
+    "content": "The Cloudflare dashboard for Workers has accessibility issues. Screen reader doesn't announce deployment status changes, and the log viewer isn't keyboard navigable. Would love to help test if you're working on fixes.",
+    "link": "https://github.com/cloudflare/cloudflare-docs/issues/7435",
+    "metadata": {
+      "repo": "cloudflare/cloudflare-docs",
+      "labels": ["accessibility", "dashboard"],
+      "environment": "production"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "x",
+    "external_id": "x-post-1893556677880",
+    "timestamp": "2026-01-26T16:22:45Z",
+    "author": "@tech_lead_raj",
+    "content": "Spent 2 hours debugging a Workers issue that turned out to be a Wrangler caching problem. `wrangler dev` was serving old code. Had to delete .wrangler folder manually. Please add a `--no-cache` flag or clear cache command!",
+    "link": "https://x.com/tech_lead_raj/status/1893556677880",
+    "metadata": {
+      "tags": [],
+      "mention": false
+    },
+    "synthetic": true
+  },
+  {
+    "source": "support_ticket",
+    "external_id": "support-INC-558123",
+    "timestamp": "2026-01-27T07:30:22Z",
+    "author": "legal-tech-cto",
+    "content": "For GDPR Article 17 compliance, we need to ensure all data in D1 tied to a user can be deleted. However, D1 doesn't have CASCADE DELETE and our schema is complex. Is there a recommended pattern for implementing right-to-erasure with D1?",
+    "link": "https://support.example.com/tickets/INC-558123",
+    "metadata": {
+      "plan": "business",
+      "severity": "medium",
+      "workspace": "demo"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "email",
+    "external_id": "email-2026-01-28-0905",
+    "timestamp": "2026-01-28T09:05:40Z",
+    "author": "platform-eng@scaleup.example",
+    "content": "Our team is debating Workers vs Kubernetes for our API layer. Main concern: vendor lock-in. How portable is Workers code? Can we run it elsewhere if needed? I saw the workerd open-source project - is that production-ready as an exit strategy?",
+    "link": null,
+    "metadata": {
+      "subject": "Workers portability and lock-in concerns",
+      "workspace": "demo"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "discord",
+    "external_id": "discord-2026-01-28-0289",
+    "timestamp": "2026-01-28T14:40:12Z",
+    "author": "crypto_builder",
+    "content": "The Web Crypto API in Workers is missing HKDF with SHA-384. We need it for our key derivation. Other edge runtimes support it. Is this a deliberate omission or just not implemented yet?",
+    "link": "https://discord.com/channels/example/workers-crypto/0289",
+    "metadata": {
+      "channel": "#workers-crypto",
+      "workspace": "demo",
+      "region_hint": "US"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "github",
+    "external_id": "github-issue-7440",
+    "timestamp": "2026-01-29T10:25:33Z",
+    "author": "testing-enthusiast",
+    "content": "Feature request: Official testing utilities for Workers. Vitest works but mocking bindings (KV, D1, DO) is painful. Something like @cloudflare/test-utils with built-in mocks and assertions would be huge for test-driven development.",
+    "link": "https://github.com/cloudflare/workers-sdk/issues/7440",
+    "metadata": {
+      "repo": "cloudflare/workers-sdk",
+      "labels": ["feature-request", "testing", "dx"],
+      "environment": "development"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "x",
+    "external_id": "x-post-1893778899001",
+    "timestamp": "2026-01-29T18:55:22Z",
+    "author": "@startup_founder_lisa",
+    "content": "Launched our MVP entirely on @Cloudflare Workers last week. 50k users, zero scaling issues, $12 bill. The future is serverless at the edge. Only pain point: debugging prod issues without good APM integration.",
+    "link": "https://x.com/startup_founder_lisa/status/1893778899001",
+    "metadata": {
+      "tags": [],
+      "mention": true
+    },
+    "synthetic": true
+  },
+  {
+    "source": "support_ticket",
+    "external_id": "support-INC-558234",
+    "timestamp": "2026-01-30T08:15:44Z",
+    "author": "streaming-media-ops",
+    "content": "We're using Workers to rewrite HLS manifests for ad insertion. Works great but we're hitting the 128KB response body limit for large manifests. Is there a way to stream responses larger than this limit? R2 workaround is clunky.",
+    "link": "https://support.example.com/tickets/INC-558234",
+    "metadata": {
+      "plan": "enterprise",
+      "severity": "medium",
+      "workspace": "demo"
+    },
+    "synthetic": true
+  }
+]

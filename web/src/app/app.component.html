@@ -1,0 +1,14 @@
+<nav class="app-navbar">
+  <div class="app-navbar-brand">
+    <a routerLink="/" class="app-brand-link">{{ title }}</a>
+  </div>
+  <div class="app-navbar-nav">
+    <a routerLink="/inbox" routerLinkActive="active" class="app-nav-link">Inbox</a>
+    <a routerLink="/themes" routerLinkActive="active" class="app-nav-link">Themes</a>
+    <a routerLink="/product-areas" routerLinkActive="active" class="app-nav-link">Product Areas</a>
+  </div>
+</nav>
+
+<main class="app-main-content">
+  <router-outlet />
+</main>

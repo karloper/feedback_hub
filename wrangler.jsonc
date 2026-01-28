@@ -9,6 +9,40 @@
 	"compatibility_date": "2026-01-24",
 	"observability": {
 		"enabled": true
+	},
+	"assets": {
+		"directory": "./dist/browser",
+		"not_found_handling": "single-page-application",
+		"binding": "ASSETS",
+		"run_worker_first": [
+			"/api/*",
+			"/admin/*"
+		]
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "feedbackdb",
+			"database_id": "3202dbdc-1c98-4b9b-abf0-a3aede18e81c"
+		}
+	],
+	"ai": {
+		"binding": "AI"
+	},
+	"queues": {
+		"producers": [
+			{
+				"binding": "ENRICHMENT_QUEUE",
+				"queue": "feedback-enrichment"
+			}
+		],
+		"consumers": [
+			{
+				"queue": "feedback-enrichment",
+				"max_batch_size": 10,
+				"max_retries": 3
+			}
+		]
 	}
 	/**
 	 * Smart Placement

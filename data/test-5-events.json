@@ -1,0 +1,65 @@
+[
+  {
+    "source": "discord",
+    "external_id": "discord-2026-01-27-0001",
+    "timestamp": "2026-01-27T08:42:15Z",
+    "author": "edge_dev_anna",
+    "content": "Workers logs are really hard to follow when a request spans multiple async calls. Any chance we could get a built-in request/correlation ID that shows up across console logs + traces? Debugging production issues is painful.",
+    "link": "https://discord.com/channels/example/workers-feedback/0001",
+    "metadata": {
+      "channel": "#workers-feedback",
+      "workspace": "demo"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "github",
+    "external_id": "github-issue-7421",
+    "timestamp": "2026-01-26T18:10:03Z",
+    "author": "mike-infra",
+    "content": "Since moving from Node.js compatibility mode to the newer runtime flags, we intermittently get 'Error: The script will never generate a response' on requests that call multiple fetches in parallel. Hard to repro locally. Can we get clearer diagnostics or a way to capture a minimal repro bundle from prod?",
+    "link": "https://github.com/example/cloudflare-workers/issues/7421",
+    "metadata": {
+      "repo": "example/cloudflare-workers",
+      "labels": ["bug", "runtime", "diagnostics"]
+    },
+    "synthetic": true
+  },
+  {
+    "source": "x",
+    "external_id": "x-post-1893344556677",
+    "timestamp": "2026-01-27T06:55:41Z",
+    "author": "@serverless_sam",
+    "content": "Love Workers, but cold-start-ish latency spikes still happen for us (esp. after deploy). Any guidance on best practices to avoid tail latency for low-traffic endpoints? #cloudflare #workers",
+    "link": "https://x.com/serverless_sam/status/1893344556677",
+    "metadata": {
+      "tags": ["cloudflare", "workers"]
+    },
+    "synthetic": true
+  },
+  {
+    "source": "email",
+    "external_id": "email-2026-01-25-2033",
+    "timestamp": "2026-01-25T20:33:09Z",
+    "author": "nina@startup.example",
+    "content": "We onboarded two engineers this week and both got stuck on the same thing: how to securely manage secrets across dev/staging/prod for Workers without accidentally committing values. The docs feel scattered between Wrangler, dashboard settings, and examples. Could you create a single 'Secrets & Config' guide with recommended patterns?",
+    "link": null,
+    "metadata": {
+      "subject": "Workers docs suggestion: secrets/config guide"
+    },
+    "synthetic": true
+  },
+  {
+    "source": "support_ticket",
+    "external_id": "support-INC-558201",
+    "timestamp": "2026-01-27T09:18:22Z",
+    "author": "enterprise-admin-42",
+    "content": "Urgent: A deployment to Workers failed with a vague 'upload failed' message in the dashboard. Retrying sometimes works. We need better error details (what step failed, request ID) and a way to roll back quickly from the UI. This is blocking a hotfix.",
+    "link": "https://support.example.com/tickets/INC-558201",
+    "metadata": {
+      "plan": "enterprise",
+      "severity": "high"
+    },
+    "synthetic": true
+  }
+]

@@ -1,0 +1,94 @@
+/* Component-specific styles - Bootstrap handles most */
+
+/* Clickable rows */
+.clickable-row {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.clickable-row:hover {
+  background-color: rgba(67, 97, 238, 0.04) !important;
+}
+
+/* Active filter tags */
+.active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.filter-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 10px;
+  background: rgba(67, 97, 238, 0.08);
+  color: var(--primary);
+  border-radius: 16px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.filter-tag-label {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.filter-tag-remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  background: rgba(67, 97, 238, 0.15);
+  color: var(--primary);
+  border-radius: 50%;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.filter-tag-remove:hover {
+  background: rgba(67, 97, 238, 0.25);
+}
+
+/* Ensure table doesn't shrink too much */
+.table {
+  min-width: 800px;
+}
+
+/* Column widths */
+.table th:nth-child(1),
+.table td:nth-child(1) {
+  width: 140px;
+}
+
+.table th:nth-child(2),
+.table td:nth-child(2) {
+  width: 90px;
+}
+
+.table th:nth-child(3),
+.table td:nth-child(3),
+.table th:nth-child(4),
+.table td:nth-child(4),
+.table th:nth-child(5),
+.table td:nth-child(5) {
+  width: 100px;
+}
+
+.table th:nth-child(6),
+.table td:nth-child(6) {
+  width: 130px;
+}
+
+/* Summary column takes remaining space */
+.table th:nth-child(7),
+.table td:nth-child(7) {
+  min-width: 200px;
+}

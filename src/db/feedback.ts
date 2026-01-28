@@ -104,11 +104,31 @@ export async function insertFeedbackBatch(
 }
 
 /**
+ * Filter options for listing feedback
+ */
+export interface FilterOptions {
+  source?: string;
+  category?: string;
+  urgency?: string;
+  sentiment?: string;
+  from?: string; // ISO 8601 timestamp
+  to?: string;   // ISO 8601 timestamp
+  q?: string;    // Search query (content + summary)
+}
+
+/**
  * Pagination options
  */
 export interface PaginationOptions {
   limit: number;
   cursor?: string; // created_at cursor for keyset pagination
+}
+
+/**
+ * Combined list options
+ */
+export interface ListOptions extends PaginationOptions {
+  filters?: FilterOptions;
 }
 
 /**
@@ -122,43 +142,88 @@ export interface PageInfo {
 }
 
 /**
- * List feedback items with pagination (newest first)
+ * Build WHERE clause and params from filters
+ */
+function buildFilterClause(
+  filters: FilterOptions,
+  cursor?: string
+): { whereClauses: string[]; params: (string | number)[] } {
+  const whereClauses: string[] = [];
+  const params: (string | number)[] = [];
+
+  if (filters.source) {
+    whereClauses.push('source = ?');
+    params.push(filters.source);
+  }
+
+  if (filters.category) {
+    whereClauses.push('category = ?');
+    params.push(filters.category);
+  }
+
+  if (filters.urgency) {
+    whereClauses.push('urgency = ?');
+    params.push(filters.urgency);
+  }
+
+  if (filters.sentiment) {
+    whereClauses.push('sentiment = ?');
+    params.push(filters.sentiment);
+  }
+
+  if (filters.from) {
+    whereClauses.push('timestamp >= ?');
+    params.push(filters.from);
+  }
+
+  if (filters.to) {
+    whereClauses.push('timestamp <= ?');
+    params.push(filters.to);
+  }
+
+  if (filters.q) {
+    // Search in content and summary
+    whereClauses.push('(content LIKE ? OR summary LIKE ?)');
+    const searchTerm = `%${filters.q}%`;
+    params.push(searchTerm, searchTerm);
+  }
+
+  if (cursor) {
+    whereClauses.push('created_at < ?');
+    params.push(cursor);
+  }
+
+  return { whereClauses, params };
+}
+
+/**
+ * List feedback items with pagination and filters (newest first)
  */
 export async function listFeedbackItems(
   db: D1Database,
-  options: PaginationOptions
+  options: ListOptions
 ): Promise<{ items: FeedbackItem[]; page: PageInfo }> {
-  const { limit, cursor } = options;
+  const { limit, cursor, filters = {} } = options;
 
   // Fetch one extra to determine if there are more items
   const fetchLimit = limit + 1;
 
-  let rows: FeedbackItemRow[];
+  const { whereClauses, params } = buildFilterClause(filters, cursor);
 
-  if (cursor) {
-    // Keyset pagination: get items older than cursor
-    const result = await db
-      .prepare(
-        `SELECT * FROM feedback_items 
-         WHERE created_at < ? 
-         ORDER BY created_at DESC 
-         LIMIT ?`
-      )
-      .bind(cursor, fetchLimit)
-      .all<FeedbackItemRow>();
-    rows = result.results;
-  } else {
-    // First page
-    const result = await db
-      .prepare(
-        `SELECT * FROM feedback_items 
-         ORDER BY created_at DESC 
-         LIMIT ?`
-      )
-      .bind(fetchLimit)
-      .all<FeedbackItemRow>();
-    rows = result.results;
+  // Build query
+  let query = 'SELECT * FROM feedback_items';
+  if (whereClauses.length > 0) {
+    query += ' WHERE ' + whereClauses.join(' AND ');
   }
+  query += ' ORDER BY created_at DESC LIMIT ?';
+  params.push(fetchLimit);
+
+  const result = await db
+    .prepare(query)
+    .bind(...params)
+    .all<FeedbackItemRow>();
+
+  let rows = result.results;
 
   // Check if there are more items
   const hasMore = rows.length > limit;

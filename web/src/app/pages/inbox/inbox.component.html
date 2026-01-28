@@ -1,0 +1,269 @@
+<div class="container-fluid py-4 px-4">
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1>Feedback Inbox</h1>
+    <p>Review and analyze user feedback from all sources</p>
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-card">
+    <div class="row g-3">
+      <!-- Search -->
+      <div class="col-12 col-lg-4">
+        <label class="filter-label">Search</label>
+        <input
+          type="text"
+          class="form-control"
+          placeholder="Search content & summary..."
+          [value]="searchQuery"
+          (input)="onSearchInput($event)"
+        />
+      </div>
+
+      <!-- Source -->
+      <div class="col-6 col-md-4 col-lg-2">
+        <label class="filter-label">Source</label>
+        <select
+          class="form-select"
+          [value]="filters.source || ''"
+          (change)="onFilterChange('source', $any($event.target).value)"
+        >
+          <option value="">All</option>
+          @for (source of sources; track source) {
+            <option [value]="source">{{ source }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Category -->
+      <div class="col-6 col-md-4 col-lg-2">
+        <label class="filter-label">Category</label>
+        <select
+          class="form-select"
+          [value]="filters.category || ''"
+          (change)="onFilterChange('category', $any($event.target).value)"
+        >
+          <option value="">All</option>
+          @for (cat of categories; track cat) {
+            <option [value]="cat">{{ formatCategory(cat) }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Urgency -->
+      <div class="col-6 col-md-4 col-lg-2">
+        <label class="filter-label">Urgency</label>
+        <select
+          class="form-select"
+          [value]="filters.urgency || ''"
+          (change)="onFilterChange('urgency', $any($event.target).value)"
+        >
+          <option value="">All</option>
+          @for (urg of urgencies; track urg) {
+            <option [value]="urg">{{ urg | titlecase }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Sentiment -->
+      <div class="col-6 col-md-4 col-lg-2">
+        <label class="filter-label">Sentiment</label>
+        <select
+          class="form-select"
+          [value]="filters.sentiment || ''"
+          (change)="onFilterChange('sentiment', $any($event.target).value)"
+        >
+          <option value="">All</option>
+          @for (sent of sentiments; track sent) {
+            <option [value]="sent">{{ sent | titlecase }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <div class="row g-3 mt-1">
+      <!-- From Date -->
+      <div class="col-6 col-md-3">
+        <label class="filter-label">From</label>
+        <input
+          type="date"
+          class="form-control"
+          [value]="getDateInputValue(filters.from)"
+          (change)="onDateChange('from', $any($event.target).value)"
+        />
+      </div>
+
+      <!-- To Date -->
+      <div class="col-6 col-md-3">
+        <label class="filter-label">To</label>
+        <input
+          type="date"
+          class="form-control"
+          [value]="getDateInputValue(filters.to)"
+          (change)="onDateChange('to', $any($event.target).value)"
+        />
+      </div>
+
+      <!-- Clear Filters -->
+      <div class="col-12 col-md-6 d-flex align-items-end">
+        @if (activeFilterCount > 0) {
+          <button class="btn btn-outline-secondary btn-sm" (click)="clearFilters()">
+            Clear {{ activeFilterCount }} filter{{ activeFilterCount > 1 ? 's' : '' }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Active Tag Filters -->
+    @if (filters.theme || filters.product_area) {
+      <div class="active-filters mt-3">
+        @if (filters.theme) {
+          <span class="filter-tag">
+            <span class="filter-tag-label">Theme:</span> {{ filters.theme }}
+            <button class="filter-tag-remove" (click)="onFilterChange('theme', '')">×</button>
+          </span>
+        }
+        @if (filters.product_area) {
+          <span class="filter-tag">
+            <span class="filter-tag-label">Product Area:</span> {{ filters.product_area }}
+            <button class="filter-tag-remove" (click)="onFilterChange('product_area', '')">×</button>
+          </span>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Loading State -->
+  @if (loading) {
+    <div class="results-card">
+      <div class="loading-state">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-3 mb-0">Loading feedback...</p>
+      </div>
+    </div>
+  }
+
+  <!-- Error State -->
+  @if (error && !loading) {
+    <div class="results-card">
+      <div class="error-state">
+        <div class="text-danger mb-3">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+            <path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 4.995z"/>
+          </svg>
+        </div>
+        <p class="text-danger fw-medium">{{ error }}</p>
+        <button class="btn btn-primary btn-sm" (click)="clearFilters()">Try Again</button>
+      </div>
+    </div>
+  }
+
+  <!-- Results -->
+  @if (!loading && !error) {
+    @if (items.length === 0) {
+      <div class="results-card">
+        <div class="empty-state">
+          <div class="empty-state-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" viewBox="0 0 16 16">
+              <path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"/>
+              <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+            </svg>
+          </div>
+          <p class="mb-2">No feedback items found</p>
+          @if (activeFilterCount > 0) {
+            <button class="btn btn-outline-secondary btn-sm" (click)="clearFilters()">
+              Clear filters
+            </button>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="results-card">
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Source</th>
+                <th>Category</th>
+                <th>Urgency</th>
+                <th>Sentiment</th>
+                <th>Theme</th>
+                <th>Summary</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of items; track item.id) {
+                <tr 
+                  [class.opacity-50]="item.enrichment_status === 'pending'"
+                  class="clickable-row"
+                  (click)="openItem(item)"
+                >
+                  <td>
+                    <span class="timestamp">{{ formatDate(item.timestamp) }}</span>
+                  </td>
+                  <td>
+                    <span class="badge badge-source">{{ item.source }}</span>
+                  </td>
+                  <td>
+                    <span class="badge" [ngClass]="'badge-category-' + (item.category || 'pending')">
+                      {{ formatCategory(item.category) }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge" [ngClass]="item.urgency ? 'badge-urgency-' + item.urgency : 'badge-pending'">
+                      {{ item.urgency ? (item.urgency | titlecase) : 'Pending' }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge" [ngClass]="item.sentiment ? 'badge-sentiment-' + item.sentiment : 'badge-pending'">
+                      {{ item.sentiment ? (item.sentiment | titlecase) : 'Pending' }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="theme-label">{{ item.theme || '—' }}</span>
+                  </td>
+                  <td>
+                    <span class="summary-text" [title]="item.summary || item.content">
+                      {{ truncate(item.summary || item.content, 80) }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-controls">
+          <button
+            class="btn btn-outline-secondary btn-sm"
+            [disabled]="!canGoPrevious"
+            (click)="previousPage()"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="me-1">
+              <path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z"/>
+            </svg>
+            Previous
+          </button>
+          <span class="text-muted small">
+            Showing {{ items.length }} item{{ items.length !== 1 ? 's' : '' }}
+          </span>
+          <button
+            class="btn btn-outline-secondary btn-sm"
+            [disabled]="!canGoNext"
+            (click)="nextPage()"
+          >
+            Next
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="ms-1">
+              <path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    }
+  }
+</div>

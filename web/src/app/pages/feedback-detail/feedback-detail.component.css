@@ -1,0 +1,132 @@
+.detail-card {
+  background: white;
+  border-radius: 10px;
+  padding: 1.25rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.section-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+
+/* Status badges */
+.status-badge {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.status-complete {
+  background: rgba(6, 214, 160, 0.1);
+  color: #059669;
+}
+
+.status-error {
+  background: rgba(239, 71, 111, 0.1);
+  color: #ef476f;
+}
+
+.status-processing {
+  background: rgba(67, 97, 238, 0.1);
+  color: #4361ee;
+}
+
+.status-pending {
+  background: var(--light);
+  color: #adb5bd;
+}
+
+/* Content box */
+.content-box {
+  background: var(--light);
+  border-radius: 6px;
+  padding: 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--dark);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Metadata box */
+.metadata-box {
+  background: var(--light);
+  border-radius: 6px;
+  padding: 1rem;
+  font-size: 0.8125rem;
+  font-family: 'SF Mono', 'Monaco', 'Inconsolata', monospace;
+  color: var(--dark);
+  margin: 0;
+  overflow-x: auto;
+}
+
+/* Error box */
+.error-card {
+  border-left: 3px solid #ef476f;
+}
+
+.error-box {
+  background: rgba(239, 71, 111, 0.05);
+  border-radius: 6px;
+  padding: 1rem;
+  font-size: 0.8125rem;
+  font-family: 'SF Mono', 'Monaco', 'Inconsolata', monospace;
+  color: #ef476f;
+  margin: 0;
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+
+/* Info rows */
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.info-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.info-row:first-of-type {
+  padding-top: 0;
+}
+
+.info-label {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.info-value {
+  font-size: 0.875rem;
+  color: var(--dark);
+  text-align: right;
+}
+
+.info-link {
+  font-size: 0.8125rem;
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.info-link:hover {
+  text-decoration: underline;
+}
+
+/* Loading/Error states */
+.loading-state,
+.error-state {
+  padding: 4rem 2rem;
+  text-align: center;
+  color: var(--muted);
+}

@@ -64,6 +64,7 @@ export interface IngestResponse {
   created: number;
   duplicates: number;
   items: IngestResultItem[];
+  queued?: number;
   warning?: string;
 }
 

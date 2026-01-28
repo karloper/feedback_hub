@@ -1,0 +1,221 @@
+<div class="container-fluid py-4 px-4">
+  <!-- Back Button -->
+  <div class="mb-3">
+    <button class="btn btn-outline-secondary btn-sm" (click)="goBack()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="me-1">
+        <path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z"/>
+      </svg>
+      Back to Inbox
+    </button>
+  </div>
+
+  <!-- Loading -->
+  @if (loading) {
+    <div class="detail-card">
+      <div class="loading-state">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-3 mb-0">Loading feedback item...</p>
+      </div>
+    </div>
+  }
+
+  <!-- Error -->
+  @if (error && !loading) {
+    <div class="detail-card">
+      <div class="error-state">
+        <div class="text-danger mb-3">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+            <path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 4.995z"/>
+          </svg>
+        </div>
+        <p class="text-danger fw-medium">{{ error }}</p>
+        <button class="btn btn-primary btn-sm" (click)="goBack()">Back to Inbox</button>
+      </div>
+    </div>
+  }
+
+  <!-- Detail View -->
+  @if (item && !loading && !error) {
+    <div class="row g-4">
+      <!-- Main Content Column -->
+      <div class="col-lg-8">
+        <!-- Header Card -->
+        <div class="detail-card mb-4">
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+              <span class="badge badge-source me-2">{{ item.source }}</span>
+              <span class="status-badge" [ngClass]="getStatusClass(item.enrichment_status)">
+                {{ item.enrichment_status | titlecase }}
+              </span>
+            </div>
+            <button
+              class="btn btn-primary btn-sm"
+              [disabled]="reprocessing"
+              (click)="reprocess()"
+            >
+              @if (reprocessing) {
+                <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                Processing...
+              } @else {
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" class="me-1">
+                  <path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/>
+                  <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/>
+                </svg>
+                Reprocess
+              }
+            </button>
+          </div>
+
+          @if (reprocessMessage) {
+            <div class="alert alert-info py-2 mb-3">
+              <small>{{ reprocessMessage }}</small>
+            </div>
+          }
+
+          <h4 class="mb-1">Feedback Item</h4>
+          <p class="text-muted small mb-0">ID: {{ item.id }}</p>
+        </div>
+
+        <!-- Content Card -->
+        <div class="detail-card mb-4">
+          <h6 class="section-title">Content</h6>
+          <div class="content-box">
+            {{ item.content }}
+          </div>
+        </div>
+
+        <!-- Summary Card (if enriched) -->
+        @if (item.summary) {
+          <div class="detail-card mb-4">
+            <h6 class="section-title">AI Summary</h6>
+            <p class="mb-0">{{ item.summary }}</p>
+          </div>
+        }
+
+        <!-- Metadata Card -->
+        <div class="detail-card mb-4">
+          <h6 class="section-title">Metadata</h6>
+          <pre class="metadata-box">{{ formatMetadata(item.metadata) }}</pre>
+        </div>
+
+        <!-- Error Details (if any) -->
+        @if (item.enrichment_error) {
+          <div class="detail-card error-card mb-4">
+            <h6 class="section-title text-danger">Enrichment Error</h6>
+            <pre class="error-box">{{ item.enrichment_error }}</pre>
+          </div>
+        }
+      </div>
+
+      <!-- Sidebar Column -->
+      <div class="col-lg-4">
+        <!-- Enrichment Results -->
+        <div class="detail-card mb-4">
+          <h6 class="section-title">AI Analysis</h6>
+          
+          <div class="info-row">
+            <span class="info-label">Category</span>
+            <span class="badge" [ngClass]="'badge-category-' + (item.category || 'pending')">
+              {{ item.category ? (item.category | titlecase).replace('_', ' ') : 'Pending' }}
+            </span>
+          </div>
+
+          <div class="info-row">
+            <span class="info-label">Urgency</span>
+            <span class="badge" [ngClass]="item.urgency ? 'badge-urgency-' + item.urgency : 'badge-pending'">
+              {{ item.urgency ? (item.urgency | titlecase) : 'Pending' }}
+            </span>
+          </div>
+
+          <div class="info-row">
+            <span class="info-label">Sentiment</span>
+            <span class="badge" [ngClass]="item.sentiment ? 'badge-sentiment-' + item.sentiment : 'badge-pending'">
+              {{ item.sentiment ? (item.sentiment | titlecase) : 'Pending' }}
+            </span>
+          </div>
+
+          <div class="info-row">
+            <span class="info-label">Theme</span>
+            <span class="info-value">{{ item.theme || '—' }}</span>
+          </div>
+
+          <div class="info-row">
+            <span class="info-label">Product Area</span>
+            <span class="info-value">{{ item.product_area || '—' }}</span>
+          </div>
+
+          <div class="info-row">
+            <span class="info-label">Confidence</span>
+            <span class="info-value">{{ getConfidencePercent(item.confidence) }}</span>
+          </div>
+
+          <div class="info-row">
+            <span class="info-label">Enriched At</span>
+            <span class="info-value small">{{ formatDate(item.enriched_at) }}</span>
+          </div>
+        </div>
+
+        <!-- Source Details -->
+        <div class="detail-card mb-4">
+          <h6 class="section-title">Source Details</h6>
+
+          <div class="info-row">
+            <span class="info-label">Source</span>
+            <span class="info-value">{{ item.source }}</span>
+          </div>
+
+          <div class="info-row">
+            <span class="info-label">External ID</span>
+            <span class="info-value">{{ item.external_id || '—' }}</span>
+          </div>
+
+          <div class="info-row">
+            <span class="info-label">Author</span>
+            <span class="info-value">{{ item.author || '—' }}</span>
+          </div>
+
+          <div class="info-row">
+            <span class="info-label">Timestamp</span>
+            <span class="info-value small">{{ formatDate(item.timestamp) }}</span>
+          </div>
+
+          @if (item.link) {
+            <div class="info-row">
+              <span class="info-label">Link</span>
+              <a [href]="item.link" target="_blank" rel="noopener" class="info-link">
+                View Original
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16" class="ms-1">
+                  <path fill-rule="evenodd" d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5z"/>
+                  <path fill-rule="evenodd" d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0v-5z"/>
+                </svg>
+              </a>
+            </div>
+          }
+        </div>
+
+        <!-- Timestamps -->
+        <div class="detail-card">
+          <h6 class="section-title">Record Info</h6>
+
+          <div class="info-row">
+            <span class="info-label">Created</span>
+            <span class="info-value small">{{ formatDate(item.created_at) }}</span>
+          </div>
+
+          <div class="info-row">
+            <span class="info-label">Updated</span>
+            <span class="info-value small">{{ formatDate(item.updated_at) }}</span>
+          </div>
+
+          <div class="info-row">
+            <span class="info-label">Synthetic</span>
+            <span class="info-value">{{ item.synthetic ? 'Yes' : 'No' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>
