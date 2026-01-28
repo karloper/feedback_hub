@@ -1,17 +1,18 @@
 import type {
-  FeedbackEventNormalized,
   IngestResponse,
-  IngestResponseItem,
+  IngestResultItem,
   ErrorResponse,
 } from '../types/feedback';
 import { parseAndValidateBody } from '../utils/validation';
 import { normalizeFeedbackBatch } from '../utils/normalization';
 import { computeDedupeKeys } from '../utils/hash';
+import { insertFeedbackBatch } from '../db/feedback';
 
 /**
  * Environment interface for the ingest handler
  */
-interface IngestEnv {
+export interface IngestEnv {
+  DB: D1Database;
   WEBHOOK_SECRET?: string;
 }
 
@@ -168,22 +169,27 @@ export async function handleIngest(
   // Compute dedupe keys
   const dedupeKeys = await computeDedupeKeys(normalizedEvents);
 
-  // Build response items (minimal for speed, but useful for debugging)
-  const items: IngestResponseItem[] = normalizedEvents.map((event, index) => ({
-    dedupe_key: dedupeKeys[index],
-    source: event.source,
-    external_id: event.external_id,
-    timestamp: event.timestamp,
-    received_at: event.received_at,
+  // Insert into D1 with idempotency
+  const insertResults = await insertFeedbackBatch(
+    env.DB,
+    normalizedEvents,
+    dedupeKeys
+  );
+
+  // Build response
+  const items: IngestResultItem[] = insertResults.map((result) => ({
+    id: result.id,
+    dedupe_key: result.dedupe_key,
+    created: result.created,
   }));
 
-  // TODO: In the future, this is where we would:
-  // 1. Write to D1 database
-  // 2. Publish to Cloudflare Queue for AI enrichment
+  const createdCount = items.filter((item) => item.created).length;
+  const duplicateCount = items.length - createdCount;
 
-  // For now, return accepted response
   const response: IngestResponse = {
     accepted: items.length,
+    created: createdCount,
+    duplicates: duplicateCount,
     items,
   };
 

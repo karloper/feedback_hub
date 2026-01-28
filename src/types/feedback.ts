@@ -48,14 +48,12 @@ export interface FeedbackEventNormalized {
 }
 
 /**
- * Ingest response item
+ * Single item result from ingest
  */
-export interface IngestResponseItem {
+export interface IngestResultItem {
+  id: string;
   dedupe_key: string;
-  source: string;
-  external_id: string | null;
-  timestamp: string;
-  received_at: string;
+  created: boolean;
 }
 
 /**
@@ -63,7 +61,9 @@ export interface IngestResponseItem {
  */
 export interface IngestResponse {
   accepted: number;
-  items: IngestResponseItem[];
+  created: number;
+  duplicates: number;
+  items: IngestResultItem[];
   warning?: string;
 }
 

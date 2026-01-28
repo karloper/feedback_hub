@@ -8,6 +8,9 @@
 # Install dependencies (if not already done)
 npm install
 
+# Apply D1 migrations (first time only)
+wrangler d1 migrations apply feedbackdb --local
+
 # Start the worker in development mode
 npm run dev
 ```
@@ -17,7 +20,35 @@ The worker will start at `http://localhost:8787`.
 ### Production Deployment
 
 ```bash
+# Apply migrations to production D1
+wrangler d1 migrations apply feedbackdb --remote
+
+# Deploy the worker
 npm run deploy
+```
+
+---
+
+## Database Schema
+
+The worker uses Cloudflare D1 with the following schema:
+
+```sql
+CREATE TABLE feedback_items (
+    id TEXT PRIMARY KEY,              -- UUID
+    dedupe_key TEXT NOT NULL UNIQUE,  -- For idempotency
+    source TEXT NOT NULL,
+    external_id TEXT,
+    timestamp TEXT NOT NULL,
+    author TEXT,
+    content TEXT NOT NULL,
+    link TEXT,
+    metadata_json TEXT NOT NULL DEFAULT '{}',
+    synthetic INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    enrichment_status TEXT NOT NULL DEFAULT 'pending'
+);
 ```
 
 ---
@@ -49,7 +80,7 @@ Returns service health status.
 POST /api/ingest
 ```
 
-Webhook endpoint for ingesting feedback events. Accepts both single events and batch arrays.
+Webhook endpoint for ingesting feedback events. Accepts both single events and batch arrays. **Idempotent** — re-submitting the same event returns the existing record.
 
 #### Headers
 
@@ -102,18 +133,32 @@ Webhook endpoint for ingesting feedback events. Accepts both single events and b
 
 ```json
 {
-  "accepted": 1,
+  "accepted": 2,
+  "created": 1,
+  "duplicates": 1,
   "items": [
     {
+      "id": "550e8400-e29b-41d4-a716-446655440000",
       "dedupe_key": "discord:discord-2026-01-27-0001",
-      "source": "discord",
-      "external_id": "discord-2026-01-27-0001",
-      "timestamp": "2026-01-27T08:42:15.000Z",
-      "received_at": "2026-01-27T10:00:00.000Z"
+      "created": true
+    },
+    {
+      "id": "550e8400-e29b-41d4-a716-446655440001",
+      "dedupe_key": "github:issue-123",
+      "created": false
     }
   ]
 }
 ```
+
+| Field | Description |
+|-------|-------------|
+| `accepted` | Total number of items processed |
+| `created` | Number of new items inserted |
+| `duplicates` | Number of items that already existed (dedupe hit) |
+| `items[].id` | UUID of the feedback item (new or existing) |
+| `items[].dedupe_key` | The computed dedupe key |
+| `items[].created` | `true` if new, `false` if existing |
 
 #### Error Responses
 
@@ -127,162 +172,189 @@ Webhook endpoint for ingesting feedback events. Accepts both single events and b
 
 ---
 
+### List Feedback
+
+```
+GET /api/feedback
+```
+
+Retrieve feedback items with cursor-based pagination (newest first).
+
+#### Query Parameters
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `limit` | integer | 20 | Items per page (max 100) |
+| `cursor` | string | - | Pagination cursor (ISO 8601 timestamp) |
+
+#### Response (200 OK)
+
+```json
+{
+  "items": [
+    {
+      "id": "550e8400-e29b-41d4-a716-446655440000",
+      "dedupe_key": "discord:discord-2026-01-27-0001",
+      "source": "discord",
+      "external_id": "discord-2026-01-27-0001",
+      "timestamp": "2026-01-27T08:42:15.000Z",
+      "author": "edge_dev_anna",
+      "content": "Workers logs are really hard to follow...",
+      "link": "https://discord.com/channels/example/...",
+      "metadata": { "channel": "#workers-feedback" },
+      "synthetic": true,
+      "created_at": "2026-01-27T10:00:00.000Z",
+      "updated_at": "2026-01-27T10:00:00.000Z",
+      "enrichment_status": "pending"
+    }
+  ],
+  "page": {
+    "limit": 20,
+    "has_more": true,
+    "next_cursor": "2026-01-27T09:59:00.000Z"
+  }
+}
+```
+
+#### Pagination
+
+To fetch the next page, pass the `next_cursor` value:
+
+```
+GET /api/feedback?cursor=2026-01-27T09:59:00.000Z
+```
+
+---
+
 ## How to Test
 
 ### Prerequisites
 
-Make sure the worker is running:
 ```bash
+# Apply migrations to local D1
+wrangler d1 migrations apply feedbackdb --local
+
+# Start the worker
 npm run dev
 ```
 
-### Example 1: Single Event POST
+### Test 1: Insert First Event
 
 ```bash
 curl -X POST http://localhost:8787/api/ingest \
   -H "Content-Type: application/json" \
-  -d '{
-    "source": "discord",
-    "external_id": "test-001",
-    "timestamp": "2026-01-27T10:00:00Z",
-    "author": "test_user",
-    "content": "This is a test feedback message about Workers performance.",
-    "metadata": {
-      "channel": "#feedback"
-    }
-  }'
+  -d "{\"source\":\"discord\",\"external_id\":\"test-001\",\"timestamp\":\"2026-01-27T10:00:00Z\",\"author\":\"test_user\",\"content\":\"This is a test feedback message.\"}"
 ```
 
 **Expected Response (202):**
 ```json
 {
   "accepted": 1,
+  "created": 1,
+  "duplicates": 0,
   "items": [
     {
+      "id": "...",
       "dedupe_key": "discord:test-001",
-      "source": "discord",
-      "external_id": "test-001",
-      "timestamp": "2026-01-27T10:00:00.000Z",
-      "received_at": "2026-01-27T..."
+      "created": true
     }
   ]
 }
 ```
 
-### Example 2: Batch POST (Array)
+### Test 2: Verify Idempotency (Same Event Again)
 
 ```bash
 curl -X POST http://localhost:8787/api/ingest \
   -H "Content-Type: application/json" \
-  -d '[
+  -d "{\"source\":\"discord\",\"external_id\":\"test-001\",\"timestamp\":\"2026-01-27T10:00:00Z\",\"author\":\"test_user\",\"content\":\"This is a test feedback message.\"}"
+```
+
+**Expected Response (202) — Note `created: false` and `duplicates: 1`:**
+```json
+{
+  "accepted": 1,
+  "created": 0,
+  "duplicates": 1,
+  "items": [
     {
-      "source": "github",
-      "external_id": "issue-123",
-      "timestamp": "2026-01-26T14:30:00Z",
-      "author": "dev_mike",
-      "content": "Bug: Worker fails intermittently on high traffic."
-    },
-    {
-      "source": "email",
-      "timestamp": "2026-01-25T09:15:00Z",
-      "author": "nina@example.com",
-      "content": "Feature request: better secrets management documentation."
+      "id": "...",
+      "dedupe_key": "discord:test-001",
+      "created": false
     }
-  ]'
+  ]
+}
+```
+
+The same `id` is returned, proving no duplicate was created.
+
+### Test 3: Batch Insert
+
+```bash
+curl -X POST http://localhost:8787/api/ingest \
+  -H "Content-Type: application/json" \
+  -d "[{\"source\":\"github\",\"external_id\":\"issue-999\",\"timestamp\":\"2026-01-26T14:30:00Z\",\"author\":\"dev_mike\",\"content\":\"Bug report from GitHub.\"},{\"source\":\"email\",\"timestamp\":\"2026-01-25T09:15:00Z\",\"author\":\"nina@example.com\",\"content\":\"Feature request via email.\"}]"
 ```
 
 **Expected Response (202):**
 ```json
 {
   "accepted": 2,
+  "created": 2,
+  "duplicates": 0,
   "items": [
-    {
-      "dedupe_key": "github:issue-123",
-      "source": "github",
-      "external_id": "issue-123",
-      "timestamp": "2026-01-26T14:30:00.000Z",
-      "received_at": "..."
-    },
-    {
-      "dedupe_key": "email:a1b2c3d4e5f67890",
-      "source": "email",
-      "external_id": null,
-      "timestamp": "2026-01-25T09:15:00.000Z",
-      "received_at": "..."
-    }
+    { "id": "...", "dedupe_key": "github:issue-999", "created": true },
+    { "id": "...", "dedupe_key": "email:...", "created": true }
   ]
 }
 ```
 
-### Example 3: With Webhook Secret (Authentication)
-
-#### Setting Up the Secret
-
-For **local development**, create a `.dev.vars` file in the project root:
+### Test 4: List Feedback Items
 
 ```bash
-echo 'WEBHOOK_SECRET="my-super-secret-key"' > .dev.vars
+curl http://localhost:8787/api/feedback
 ```
 
-For **production**, use Wrangler to set the secret:
-
-```bash
-wrangler secret put WEBHOOK_SECRET
-# Enter your secret when prompted
-```
-
-#### Testing with Authentication
-
-```bash
-curl -X POST http://localhost:8787/api/ingest \
-  -H "Content-Type: application/json" \
-  -H "X-Webhook-Secret: my-super-secret-key" \
-  -d '{
-    "source": "api",
-    "timestamp": "2026-01-27T12:00:00Z",
-    "content": "Authenticated feedback submission."
-  }'
-```
-
-#### Testing Authentication Errors
-
-**Missing secret header (401):**
-```bash
-curl -X POST http://localhost:8787/api/ingest \
-  -H "Content-Type: application/json" \
-  -d '{"source": "test", "timestamp": "2026-01-27T12:00:00Z", "content": "test"}'
-```
-
-**Invalid secret (403):**
-```bash
-curl -X POST http://localhost:8787/api/ingest \
-  -H "Content-Type: application/json" \
-  -H "X-Webhook-Secret: wrong-secret" \
-  -d '{"source": "test", "timestamp": "2026-01-27T12:00:00Z", "content": "test"}'
-```
-
-### Example 4: Validation Error
-
-```bash
-curl -X POST http://localhost:8787/api/ingest \
-  -H "Content-Type: application/json" \
-  -d '{"source": "test"}'
-```
-
-**Expected Response (400):**
+**Expected Response (200):**
 ```json
 {
-  "error": "Validation Failed",
-  "details": [
-    { "field": "timestamp", "message": "Missing required field: timestamp", "index": 0 },
-    { "field": "content", "message": "Missing required field: content", "index": 0 }
-  ]
+  "items": [
+    {
+      "id": "...",
+      "dedupe_key": "github:issue-999",
+      "source": "github",
+      "external_id": "issue-999",
+      "timestamp": "2026-01-26T14:30:00.000Z",
+      "author": "dev_mike",
+      "content": "Bug report from GitHub.",
+      "link": null,
+      "metadata": {},
+      "synthetic": false,
+      "created_at": "...",
+      "updated_at": "...",
+      "enrichment_status": "pending"
+    },
+    ...
+  ],
+  "page": {
+    "limit": 20,
+    "has_more": false,
+    "next_cursor": null
+  }
 }
 ```
 
-### Example 5: Load Mock Data from File
+### Test 5: List with Pagination
 
-To ingest the mock feedback data:
+```bash
+# Get first 2 items
+curl "http://localhost:8787/api/feedback?limit=2"
+
+# Get next page using the cursor from previous response
+curl "http://localhost:8787/api/feedback?limit=2&cursor=2026-01-27T09:59:00.000Z"
+```
+
+### Test 6: Load Mock Data from File
 
 ```bash
 curl -X POST http://localhost:8787/api/ingest \
@@ -292,17 +364,46 @@ curl -X POST http://localhost:8787/api/ingest \
 
 ---
 
+## Authentication (Optional)
+
+### Setting Up the Secret
+
+For **local development**, create a `.dev.vars` file:
+
+```bash
+echo 'WEBHOOK_SECRET="my-super-secret-key"' > .dev.vars
+```
+
+For **production**, use Wrangler:
+
+```bash
+wrangler secret put WEBHOOK_SECRET
+# Enter your secret when prompted
+```
+
+### Testing with Authentication
+
+```bash
+curl -X POST http://localhost:8787/api/ingest \
+  -H "Content-Type: application/json" \
+  -H "X-Webhook-Secret: my-super-secret-key" \
+  -d "{\"source\":\"api\",\"timestamp\":\"2026-01-27T12:00:00Z\",\"content\":\"Authenticated submission.\"}"
+```
+
+---
+
 ## Dedupe Key Strategy
 
 Each event receives a `dedupe_key` for idempotency:
 
-- **With `external_id`:** `${source}:${external_id}`  
-  Example: `discord:discord-2026-01-27-0001`
+| Condition | Dedupe Key Format | Example |
+|-----------|-------------------|---------|
+| Has `external_id` | `${source}:${external_id}` | `discord:discord-2026-01-27-0001` |
+| No `external_id` | `${source}:${sha256_prefix}` | `email:a1b2c3d4e5f67890` |
 
-- **Without `external_id`:** `${source}:${sha256_hash_prefix}`  
-  Hash is computed from: `source|timestamp|author|content`  
-  Example: `email:a1b2c3d4e5f67890`
+The SHA-256 hash is computed from: `source|timestamp|author|content`
 
-This allows:
-- Fast deduplication for events with stable IDs
-- Content-based deduplication for events without IDs
+This ensures:
+- Events with stable IDs are efficiently deduplicated
+- Events without IDs use content-based deduplication
+- Re-ingesting the same event returns the existing record (no duplicates)

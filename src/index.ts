@@ -2,19 +2,22 @@
  * Feedback Aggregation & Analysis Worker
  *
  * Routes:
- * - GET  /api/health   - Health check
- * - POST /api/ingest   - Webhook endpoint for feedback ingestion
- * - /admin/*           - Admin routes (placeholder)
- * - /*                 - Angular SPA served via ASSETS binding
+ * - GET  /api/health    - Health check
+ * - POST /api/ingest    - Webhook endpoint for feedback ingestion
+ * - GET  /api/feedback  - List feedback items (paginated)
+ * - /admin/*            - Admin routes (placeholder)
+ * - /*                  - Angular SPA served via ASSETS binding
  */
 
 import { handleIngest } from './handlers/ingest';
+import { handleFeedbackList } from './handlers/feedback';
 
 /**
  * Environment bindings
  */
 interface Env {
   ASSETS: Fetcher;
+  DB: D1Database;
   WEBHOOK_SECRET?: string;
 }
 
@@ -81,10 +84,7 @@ export default {
       // Health check endpoint
       if (url.pathname === '/api/health') {
         if (request.method !== 'GET') {
-          response = jsonResponse(
-            { error: 'Method Not Allowed' },
-            405
-          );
+          response = jsonResponse({ error: 'Method Not Allowed' }, 405);
         } else {
           response = jsonResponse({
             ok: true,
@@ -98,6 +98,12 @@ export default {
       // Ingest endpoint
       if (url.pathname === '/api/ingest') {
         response = await handleIngest(request, env);
+        return withCors(response);
+      }
+
+      // Feedback list endpoint
+      if (url.pathname === '/api/feedback') {
+        response = await handleFeedbackList(request, env);
         return withCors(response);
       }
 
