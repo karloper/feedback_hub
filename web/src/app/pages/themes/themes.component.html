@@ -1,10 +1,4 @@
 <div class="container-fluid py-4 px-4">
-  <!-- Page Header -->
-  <div class="page-header">
-    <h1>Themes</h1>
-    <p>Feedback grouped by common themes identified by AI</p>
-  </div>
-
   <!-- Loading -->
   @if (loading) {
     <div class="stats-card">
@@ -89,7 +83,7 @@
                 } @else {
                   <div class="examples-list">
                     @for (example of stat.examples; track example.id) {
-                      <div class="example-item">
+                      <div class="example-item clickable" (click)="openItem(example)">
                         <div class="example-summary">
                           {{ truncate(example.summary || example.content) }}
                         </div>

@@ -89,7 +89,7 @@
                 } @else {
                   <div class="examples-list">
                     @for (example of stat.examples; track example.id) {
-                      <div class="example-item">
+                      <div class="example-item clickable" (click)="openItem(example)">
                         <div class="example-summary">
                           {{ truncate(example.summary || example.content) }}
                         </div>

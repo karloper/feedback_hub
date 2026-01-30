@@ -59,36 +59,30 @@
 
 /* Ensure table doesn't shrink too much */
 .table {
-  min-width: 800px;
+  min-width: 600px;
+  table-layout: fixed;
 }
 
-/* Column widths */
+/* Column widths - Date, Category, Urgency, Sentiment are compact */
 .table th:nth-child(1),
 .table td:nth-child(1) {
-  width: 140px;
+  width: 90px; /* Date */
 }
 
 .table th:nth-child(2),
 .table td:nth-child(2) {
-  width: 90px;
+  width: 125px; /* Category */
 }
 
 .table th:nth-child(3),
 .table td:nth-child(3),
 .table th:nth-child(4),
-.table td:nth-child(4),
-.table th:nth-child(5),
-.table td:nth-child(5) {
-  width: 100px;
-}
-
-.table th:nth-child(6),
-.table td:nth-child(6) {
-  width: 130px;
+.table td:nth-child(4) {
+  width: 85px; /* Urgency, Sentiment */
 }
 
 /* Summary column takes remaining space */
-.table th:nth-child(7),
-.table td:nth-child(7) {
-  min-width: 200px;
+.table th:nth-child(5),
+.table td:nth-child(5) {
+  width: auto;
 }

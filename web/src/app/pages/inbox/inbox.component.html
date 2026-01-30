@@ -1,10 +1,4 @@
 <div class="container-fluid py-4 px-4">
-  <!-- Page Header -->
-  <div class="page-header">
-    <h1>Feedback Inbox</h1>
-    <p>Review and analyze user feedback from all sources</p>
-  </div>
-
   <!-- Filters -->
   <div class="filter-card">
     <div class="row g-3">
@@ -14,7 +8,7 @@
         <input
           type="text"
           class="form-control"
-          placeholder="Search content & summary..."
+          placeholder="Search feedback"
           [value]="searchQuery"
           (input)="onSearchInput($event)"
         />
@@ -79,33 +73,48 @@
           }
         </select>
       </div>
-    </div>
 
-    <div class="row g-3 mt-1">
+      <!-- Product Area -->
+      <div class="col-6 col-md-4 col-lg-2">
+        <label class="filter-label">Product Area</label>
+        <select
+          class="form-select"
+          [value]="filters.product_area || ''"
+          (change)="onFilterChange('product_area', $any($event.target).value)"
+        >
+          <option value="">All</option>
+          @for (area of productAreas; track area) {
+            <option [value]="area">{{ area }}</option>
+          }
+        </select>
+      </div>
+
       <!-- From Date -->
-      <div class="col-6 col-md-3">
+      <div class="col-6 col-md-4 col-lg-2">
         <label class="filter-label">From</label>
         <input
           type="date"
           class="form-control"
           [value]="getDateInputValue(filters.from)"
+          [max]="getDateInputValue(filters.to)"
           (change)="onDateChange('from', $any($event.target).value)"
         />
       </div>
 
       <!-- To Date -->
-      <div class="col-6 col-md-3">
+      <div class="col-6 col-md-4 col-lg-2">
         <label class="filter-label">To</label>
         <input
           type="date"
           class="form-control"
           [value]="getDateInputValue(filters.to)"
+          [min]="getDateInputValue(filters.from)"
           (change)="onDateChange('to', $any($event.target).value)"
         />
       </div>
 
       <!-- Clear Filters -->
-      <div class="col-12 col-md-6 d-flex align-items-end">
+      <div class="col-6 col-md-4 col-lg-2 d-flex align-items-end">
         @if (activeFilterCount > 0) {
           <button class="btn btn-outline-secondary btn-sm" (click)="clearFilters()">
             Clear {{ activeFilterCount }} filter{{ activeFilterCount > 1 ? 's' : '' }}
@@ -115,20 +124,12 @@
     </div>
 
     <!-- Active Tag Filters -->
-    @if (filters.theme || filters.product_area) {
+    @if (filters.theme) {
       <div class="active-filters mt-3">
-        @if (filters.theme) {
-          <span class="filter-tag">
-            <span class="filter-tag-label">Theme:</span> {{ filters.theme }}
-            <button class="filter-tag-remove" (click)="onFilterChange('theme', '')">×</button>
-          </span>
-        }
-        @if (filters.product_area) {
-          <span class="filter-tag">
-            <span class="filter-tag-label">Product Area:</span> {{ filters.product_area }}
-            <button class="filter-tag-remove" (click)="onFilterChange('product_area', '')">×</button>
-          </span>
-        }
+        <span class="filter-tag">
+          <span class="filter-tag-label">Theme:</span> {{ filters.theme }}
+          <button class="filter-tag-remove" (click)="onFilterChange('theme', '')">×</button>
+        </span>
       </div>
     }
   </div>
@@ -186,12 +187,10 @@
           <table class="table">
             <thead>
               <tr>
-                <th>Timestamp</th>
-                <th>Source</th>
+                <th>Date</th>
                 <th>Category</th>
                 <th>Urgency</th>
                 <th>Sentiment</th>
-                <th>Theme</th>
                 <th>Summary</th>
               </tr>
             </thead>
@@ -204,9 +203,6 @@
                 >
                   <td>
                     <span class="timestamp">{{ formatDate(item.timestamp) }}</span>
-                  </td>
-                  <td>
-                    <span class="badge badge-source">{{ item.source }}</span>
                   </td>
                   <td>
                     <span class="badge" [ngClass]="'badge-category-' + (item.category || 'pending')">
@@ -222,9 +218,6 @@
                     <span class="badge" [ngClass]="item.sentiment ? 'badge-sentiment-' + item.sentiment : 'badge-pending'">
                       {{ item.sentiment ? (item.sentiment | titlecase) : 'Pending' }}
                     </span>
-                  </td>
-                  <td>
-                    <span class="theme-label">{{ item.theme || '—' }}</span>
                   </td>
                   <td>
                     <span class="summary-text" [title]="item.summary || item.content">

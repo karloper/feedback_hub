@@ -24,8 +24,25 @@ export class FeedbackDetailComponent implements OnInit, OnDestroy {
   error: string | null = null;
   reprocessing = false;
   reprocessMessage: string | null = null;
+  backRoute = '/inbox';
+  backLabel = 'Back to Inbox';
 
   ngOnInit(): void {
+    // Check where we came from
+    this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe((params) => {
+      const from = params['from'];
+      if (from === 'themes') {
+        this.backRoute = '/themes';
+        this.backLabel = 'Back to Themes';
+      } else if (from === 'product-areas') {
+        this.backRoute = '/product-areas';
+        this.backLabel = 'Back to Product Areas';
+      } else {
+        this.backRoute = '/inbox';
+        this.backLabel = 'Back to Inbox';
+      }
+    });
+
     this.route.params.pipe(takeUntil(this.destroy$)).subscribe((params) => {
       const id = params['id'];
       if (id) {
@@ -115,7 +132,7 @@ export class FeedbackDetailComponent implements OnInit, OnDestroy {
   }
 
   goBack(): void {
-    this.router.navigate(['/inbox']);
+    this.router.navigate([this.backRoute]);
   }
 
   formatDate(dateString: string | null): string {

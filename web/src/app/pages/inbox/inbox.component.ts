@@ -41,6 +41,7 @@ export class InboxComponent implements OnInit, OnDestroy {
   readonly categories = CATEGORIES;
   readonly urgencies = URGENCIES;
   readonly sentiments = SENTIMENTS;
+  productAreas: string[] = [];
 
   // Current filters
   filters: FeedbackFilters = {};
@@ -56,6 +57,9 @@ export class InboxComponent implements OnInit, OnDestroy {
   error: string | null = null;
 
   ngOnInit(): void {
+    // Load product areas for filter dropdown
+    this.loadProductAreas();
+
     // Setup debounced search
     this.searchSubject$
       .pipe(debounceTime(300), distinctUntilChanged(), takeUntil(this.destroy$))
@@ -70,6 +74,17 @@ export class InboxComponent implements OnInit, OnDestroy {
       this.loadFiltersFromParams(params);
       this.loadFeedback();
     });
+  }
+
+  private loadProductAreas(): void {
+    this.feedbackService
+      .getProductAreaStats(undefined, undefined, 100)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response) => {
+          this.productAreas = response.stats.map((stat) => stat.value);
+        },
+      });
   }
 
   ngOnDestroy(): void {
@@ -269,12 +284,10 @@ export class InboxComponent implements OnInit, OnDestroy {
    */
   formatDate(dateString: string): string {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
+    return date.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: '2-digit',
       year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
     });
   }
 

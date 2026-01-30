@@ -102,6 +102,12 @@ export class ProductAreasComponent implements OnInit, OnDestroy {
     });
   }
 
+  openItem(item: FeedbackItem): void {
+    this.router.navigate(['/feedback', item.id], {
+      queryParams: { from: 'product-areas' },
+    });
+  }
+
   getPercentage(count: number): number {
     if (this.totalItems === 0) return 0;
     return Math.round((count / this.totalItems) * 100);
