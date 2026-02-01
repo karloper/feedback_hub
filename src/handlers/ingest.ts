@@ -34,16 +34,22 @@ function jsonResponse(
 }
 
 /**
- * Verify the webhook secret if configured
+ * Verify the webhook secret
  * Returns null if valid, or an error Response if invalid
  */
 function verifyWebhookSecret(
   request: Request,
   env: IngestEnv
 ): Response | null {
-  // If no secret is configured, allow the request (local dev mode)
+  // If no secret is configured, reject the request (require secret in production)
   if (!env.WEBHOOK_SECRET) {
-    return null;
+    return jsonResponse(
+      {
+        error: 'Service Unavailable',
+        details: 'Authentication not configured',
+      },
+      503
+    );
   }
 
   const providedSecret = request.headers.get('X-Webhook-Secret');

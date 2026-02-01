@@ -8,9 +8,9 @@
  * - GET  /api/feedback/:id        - Get single feedback item
  * - GET  /api/stats/themes        - Themes grouped by count
  * - GET  /api/stats/product-areas - Product areas grouped by count
- * - POST /admin/enrich/:id        - Enrich single item (manual, uses AI)
- * - POST /admin/enrich-pending    - Enrich oldest pending items (manual, uses AI)
- * - POST /admin/reprocess/:id     - Reset to pending and re-queue for enrichment
+ * - POST /admin/enrich/:id        - Enrich single item (requires X-Webhook-Secret)
+ * - POST /admin/enrich-pending    - Enrich oldest pending items (requires X-Webhook-Secret)
+ * - POST /admin/reprocess/:id     - Reset to pending and re-queue (requires X-Webhook-Secret)
  * - /*                            - Angular SPA served via ASSETS binding
  *
  * Queue Consumer:
@@ -81,6 +81,66 @@ function jsonResponse(data: unknown, status: number = 200): Response {
       'Content-Type': 'application/json',
     },
   });
+}
+
+/**
+ * Verify the webhook secret for protected endpoints
+ * Returns null if valid, or an error Response if invalid
+ */
+function verifySecret(request: Request, secret?: string): Response | null {
+  // If no secret is configured, reject the request (require secret in production)
+  if (!secret) {
+    return jsonResponse(
+      {
+        error: 'Service Unavailable',
+        details: 'Authentication not configured',
+      },
+      503
+    );
+  }
+
+  const providedSecret = request.headers.get('X-Webhook-Secret');
+
+  if (!providedSecret) {
+    return jsonResponse(
+      {
+        error: 'Unauthorized',
+        details: 'Missing X-Webhook-Secret header',
+      },
+      401
+    );
+  }
+
+  // Constant-time comparison to prevent timing attacks
+  const secretBytes = new TextEncoder().encode(secret);
+  const providedBytes = new TextEncoder().encode(providedSecret);
+
+  if (secretBytes.length !== providedBytes.length) {
+    return jsonResponse(
+      {
+        error: 'Forbidden',
+        details: 'Invalid secret',
+      },
+      403
+    );
+  }
+
+  let mismatch = 0;
+  for (let i = 0; i < secretBytes.length; i++) {
+    mismatch |= secretBytes[i] ^ providedBytes[i];
+  }
+
+  if (mismatch !== 0) {
+    return jsonResponse(
+      {
+        error: 'Forbidden',
+        details: 'Invalid secret',
+      },
+      403
+    );
+  }
+
+  return null;
 }
 
 /**
@@ -164,8 +224,14 @@ export default {
       return withCors(response);
     }
 
-    // Admin routes
+    // Admin routes (protected by WEBHOOK_SECRET)
     if (pathname.startsWith('/admin/')) {
+      // Verify secret for all admin routes
+      const authError = verifySecret(request, env.WEBHOOK_SECRET);
+      if (authError) {
+        return withCors(authError);
+      }
+
       let response: Response;
 
       // Enrich pending items
