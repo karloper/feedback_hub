@@ -10,6 +10,8 @@ export interface FilterOptions {
   category?: string;
   urgency?: string;
   sentiment?: string;
+  theme?: string;
+  product_area?: string;
   from?: string;
   to?: string;
   q?: string;
@@ -114,6 +116,18 @@ function parseFilters(url: URL): { filters: FilterOptions; error?: string } {
     filters.sentiment = sentiment;
   }
 
+  // Theme filter (any string)
+  const theme = url.searchParams.get('theme');
+  if (theme) {
+    filters.theme = theme;
+  }
+
+  // Product area filter (any string)
+  const product_area = url.searchParams.get('product_area');
+  if (product_area) {
+    filters.product_area = product_area;
+  }
+
   // Date range filters
   const from = url.searchParams.get('from');
   if (from) {
@@ -155,6 +169,8 @@ function parseFilters(url: URL): { filters: FilterOptions; error?: string } {
  * - category: filter by category (bug, feature_request, docs, performance, pricing, other)
  * - urgency: filter by urgency (low, medium, high)
  * - sentiment: filter by sentiment (positive, neutral, negative)
+ * - theme: filter by theme
+ * - product_area: filter by product area
  * - from: filter by timestamp >= (ISO 8601)
  * - to: filter by timestamp <= (ISO 8601)
  * - q: search in content and summary

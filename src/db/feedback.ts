@@ -111,6 +111,8 @@ export interface FilterOptions {
   category?: string;
   urgency?: string;
   sentiment?: string;
+  theme?: string;
+  product_area?: string;
   from?: string; // ISO 8601 timestamp
   to?: string;   // ISO 8601 timestamp
   q?: string;    // Search query (content + summary)
@@ -169,6 +171,16 @@ function buildFilterClause(
   if (filters.sentiment) {
     whereClauses.push('sentiment = ?');
     params.push(filters.sentiment);
+  }
+
+  if (filters.theme) {
+    whereClauses.push('theme = ?');
+    params.push(filters.theme);
+  }
+
+  if (filters.product_area) {
+    whereClauses.push('product_area = ?');
+    params.push(filters.product_area);
   }
 
   if (filters.from) {

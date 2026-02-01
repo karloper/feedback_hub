@@ -74,21 +74,6 @@
         </select>
       </div>
 
-      <!-- Product Area -->
-      <div class="col-6 col-md-4 col-lg-2">
-        <label class="filter-label">Product Area</label>
-        <select
-          class="form-select"
-          [value]="filters.product_area || ''"
-          (change)="onFilterChange('product_area', $any($event.target).value)"
-        >
-          <option value="">All</option>
-          @for (area of productAreas; track area) {
-            <option [value]="area">{{ area }}</option>
-          }
-        </select>
-      </div>
-
       <!-- From Date -->
       <div class="col-6 col-md-4 col-lg-2">
         <label class="filter-label">From</label>
@@ -124,12 +109,20 @@
     </div>
 
     <!-- Active Tag Filters -->
-    @if (filters.theme) {
+    @if (filters.theme || filters.product_area) {
       <div class="active-filters mt-3">
-        <span class="filter-tag">
-          <span class="filter-tag-label">Theme:</span> {{ filters.theme }}
-          <button class="filter-tag-remove" (click)="onFilterChange('theme', '')">×</button>
-        </span>
+        @if (filters.theme) {
+          <span class="filter-tag">
+            <span class="filter-tag-label">Theme:</span> {{ filters.theme }}
+            <button class="filter-tag-remove" (click)="onFilterChange('theme', '')">×</button>
+          </span>
+        }
+        @if (filters.product_area) {
+          <span class="filter-tag">
+            <span class="filter-tag-label">Product Area:</span> {{ filters.product_area }}
+            <button class="filter-tag-remove" (click)="onFilterChange('product_area', '')">×</button>
+          </span>
+        }
       </div>
     }
   </div>
@@ -219,9 +212,9 @@
                       {{ item.sentiment ? (item.sentiment | titlecase) : 'Pending' }}
                     </span>
                   </td>
-                  <td>
+                  <td class="summary-cell">
                     <span class="summary-text" [title]="item.summary || item.content">
-                      {{ truncate(item.summary || item.content, 80) }}
+                      {{ item.summary || item.content }}
                     </span>
                   </td>
                 </tr>

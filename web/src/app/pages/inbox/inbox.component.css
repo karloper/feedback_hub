@@ -86,3 +86,15 @@
 .table td:nth-child(5) {
   width: auto;
 }
+
+/* Summary text truncation - only truncates when actually out of space */
+.summary-cell {
+  max-width: 0; /* Required for text-overflow to work with table-layout: fixed */
+}
+
+.summary-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
